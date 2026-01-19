@@ -1,0 +1,632 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Competitor Analysis Dashboard</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #0a0e17;
+      --bg-elevated: #0f1419;
+      --bg-panel: #151b26;
+      --border: #1f2937;
+      --border-light: #374151;
+      --text: #e5e7eb;
+      --text-muted: #9ca3af;
+      --text-dim: #6b7280;
+      --accent: #3b82f6;
+      --accent-hover: #2563eb;
+      --success: #10b981;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      color: var(--text);
+      background: var(--bg);
+      line-height: 1.6;
+    }
+
+    .container {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 1.5rem;
+    }
+
+    header {
+      margin-bottom: 2rem;
+      padding-bottom: 1.5rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .header-content {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 1.875rem;
+      font-weight: 700;
+      background: linear-gradient(135deg, #3b82f6, #8b5cf6);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .subtitle {
+      margin: 0.25rem 0 0;
+      color: var(--text-muted);
+      font-size: 0.95rem;
+    }
+
+    .filters {
+      display: flex;
+      gap: 1rem;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    select {
+      padding: 0.5rem 0.75rem;
+      background: var(--bg-panel);
+      border: 1px solid var(--border-light);
+      border-radius: 0.5rem;
+      color: var(--text);
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    select:hover {
+      border-color: var(--accent);
+    }
+
+    select:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+    }
+
+    .btn {
+      padding: 0.5rem 1rem;
+      background: var(--accent);
+      color: white;
+      border: none;
+      border-radius: 0.5rem;
+      font-size: 0.9rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .btn:hover {
+      background: var(--accent-hover);
+    }
+
+    .btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 1rem;
+      margin-bottom: 2rem;
+    }
+
+    .stat-card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 0.75rem;
+      padding: 1.25rem;
+      transition: all 0.2s;
+    }
+
+    .stat-card:hover {
+      border-color: var(--border-light);
+      transform: translateY(-2px);
+    }
+
+    .stat-label {
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-dim);
+      margin-bottom: 0.5rem;
+    }
+
+    .stat-value {
+      font-size: 2rem;
+      font-weight: 700;
+      color: var(--text);
+      line-height: 1;
+    }
+
+    .stat-detail {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      margin-top: 0.5rem;
+    }
+
+    .chart-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(500px, 1fr));
+      gap: 1.5rem;
+      margin-bottom: 2rem;
+    }
+
+    @media (max-width: 768px) {
+      .chart-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .chart-card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 0.75rem;
+      padding: 1.5rem;
+    }
+
+    .chart-title {
+      font-size: 1.125rem;
+      font-weight: 600;
+      margin-bottom: 1rem;
+      color: var(--text);
+    }
+
+    .chart-container {
+      position: relative;
+      height: 300px;
+    }
+
+    .table-card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 0.75rem;
+      padding: 1.5rem;
+      margin-bottom: 2rem;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    th, td {
+      padding: 0.75rem;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+    }
+
+    th {
+      font-size: 0.85rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-dim);
+      font-weight: 600;
+    }
+
+    td {
+      color: var(--text);
+    }
+
+    tr:hover {
+      background: var(--bg-elevated);
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 0.25rem 0.5rem;
+      border-radius: 0.25rem;
+      font-size: 0.75rem;
+      font-weight: 600;
+    }
+
+    .badge-success {
+      background: rgba(16, 185, 129, 0.1);
+      color: var(--success);
+    }
+
+    .badge-warning {
+      background: rgba(245, 158, 11, 0.1);
+      color: var(--warning);
+    }
+
+    .badge-danger {
+      background: rgba(239, 68, 68, 0.1);
+      color: var(--danger);
+    }
+
+    .loading {
+      text-align: center;
+      padding: 3rem;
+      color: var(--text-muted);
+    }
+
+    .spinner {
+      border: 3px solid var(--border);
+      border-top-color: var(--accent);
+      border-radius: 50%;
+      width: 40px;
+      height: 40px;
+      animation: spin 1s linear infinite;
+      margin: 0 auto 1rem;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 3rem;
+      color: var(--text-muted);
+    }
+
+    .platform-badge {
+      display: inline-block;
+      padding: 0.15rem 0.4rem;
+      border-radius: 0.25rem;
+      font-size: 0.7rem;
+      font-weight: 600;
+      text-transform: uppercase;
+    }
+
+    .platform-youtube { background: rgba(255, 0, 0, 0.1); color: #ff0000; }
+    .platform-instagram { background: rgba(225, 48, 108, 0.1); color: #e1306c; }
+    .platform-tiktok { background: rgba(0, 242, 234, 0.1); color: #00f2ea; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="header-content">
+        <div>
+          <h1>Competitor Analysis Dashboard</h1>
+          <p class="subtitle">Track what competitors in study abroad and software dev spaces are doing</p>
+        </div>
+        <div class="filters">
+          <select id="category-filter">
+            <option value="">All Categories</option>
+          </select>
+          <button class="btn" onclick="loadDashboard()">Refresh</button>
+        </div>
+      </div>
+    </header>
+
+    <div id="overview-stats" class="stats-grid">
+      <div class="loading">
+        <div class="spinner"></div>
+        Loading analytics...
+      </div>
+    </div>
+
+    <div class="chart-grid">
+      <div class="chart-card">
+        <h3 class="chart-title">Content Publishing Trends</h3>
+        <div class="chart-container">
+          <canvas id="trendsChart"></canvas>
+        </div>
+      </div>
+
+      <div class="chart-card">
+        <h3 class="chart-title">Platform Distribution</h3>
+        <div class="chart-container">
+          <canvas id="platformChart"></canvas>
+        </div>
+      </div>
+
+      <div class="chart-card">
+        <h3 class="chart-title">Content Formats</h3>
+        <div class="chart-container">
+          <canvas id="formatsChart"></canvas>
+        </div>
+      </div>
+
+      <div class="chart-card">
+        <h3 class="chart-title">Top Topics</h3>
+        <div class="chart-container">
+          <canvas id="topicsChart"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <div class="table-card">
+      <h3 class="chart-title">Competitor Performance</h3>
+      <div id="competitor-table">
+        <div class="loading">Loading competitor data...</div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let charts = {};
+
+    async function loadDashboard() {
+      const category = document.getElementById('category-filter').value;
+
+      await Promise.all([
+        loadOverview(),
+        loadCompetitors(category),
+        loadTrends(category),
+        loadPlatforms(category),
+        loadContentTypes(category)
+      ]);
+    }
+
+    async function loadOverview() {
+      try {
+        const res = await fetch('/api/analytics/overview');
+        const data = await res.json();
+
+        document.getElementById('overview-stats').innerHTML = `
+          <div class="stat-card">
+            <div class="stat-label">Total Content</div>
+            <div class="stat-value">${data.total_content.toLocaleString()}</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Working Content</div>
+            <div class="stat-value">${data.working_content.toLocaleString()}</div>
+            <div class="stat-detail">${data.working_percentage}% of total</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Competitors</div>
+            <div class="stat-value">${data.creator_count}</div>
+            <div class="stat-detail">${data.category_count} categories tracked</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Avg Engagement</div>
+            <div class="stat-value">${data.avg_engagement.toFixed(0)}</div>
+            <div class="stat-detail">${data.platform_count} platforms</div>
+          </div>
+        `;
+
+        // Populate category filter
+        const res2 = await fetch('/api/analytics/competitors');
+        const competitors = await res2.json();
+        const categories = [...new Set(competitors.map(c => c.category))].sort();
+
+        const categoryFilter = document.getElementById('category-filter');
+        const currentValue = categoryFilter.value;
+        categoryFilter.innerHTML = '<option value="">All Categories</option>' +
+          categories.map(cat => `<option value="${cat}" ${cat === currentValue ? 'selected' : ''}>${cat}</option>`).join('');
+      } catch (err) {
+        console.error('Failed to load overview:', err);
+      }
+    }
+
+    async function loadCompetitors(category = '') {
+      try {
+        const url = category ? `/api/analytics/competitors?category=${category}` : '/api/analytics/competitors';
+        const res = await fetch(url);
+        const data = await res.json();
+
+        if (data.length === 0) {
+          document.getElementById('competitor-table').innerHTML = '<div class="empty-state">No competitor data available. Run the collection pipeline first.</div>';
+          return;
+        }
+
+        const table = `
+          <table>
+            <thead>
+              <tr>
+                <th>Creator</th>
+                <th>Category</th>
+                <th>Platform</th>
+                <th>Total Posts</th>
+                <th>Working Posts</th>
+                <th>Working Rate</th>
+                <th>Avg Engagement</th>
+                <th>Avg Views</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${data.map(c => `
+                <tr>
+                  <td><strong>${c.creator}</strong></td>
+                  <td>${c.category}</td>
+                  <td><span class="platform-badge platform-${c.platform.toLowerCase()}">${c.platform}</span></td>
+                  <td>${c.total_posts}</td>
+                  <td>${c.working_posts}</td>
+                  <td><span class="badge ${c.working_rate >= 50 ? 'badge-success' : c.working_rate >= 25 ? 'badge-warning' : 'badge-danger'}">${c.working_rate}%</span></td>
+                  <td>${c.avg_engagement.toFixed(0)}</td>
+                  <td>${c.avg_views.toLocaleString()}</td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+        `;
+
+        document.getElementById('competitor-table').innerHTML = table;
+      } catch (err) {
+        console.error('Failed to load competitors:', err);
+        document.getElementById('competitor-table').innerHTML = '<div class="empty-state">Failed to load competitor data</div>';
+      }
+    }
+
+    async function loadTrends(category = '') {
+      try {
+        const url = category ? `/api/analytics/trends?category=${category}` : '/api/analytics/trends';
+        const res = await fetch(url);
+        const data = await res.json();
+
+        if (charts.trends) charts.trends.destroy();
+
+        const ctx = document.getElementById('trendsChart').getContext('2d');
+        charts.trends = new Chart(ctx, {
+          type: 'line',
+          data: {
+            labels: data.map(d => d.date),
+            datasets: [
+              {
+                label: 'Total Posts',
+                data: data.map(d => d.post_count),
+                borderColor: '#3b82f6',
+                backgroundColor: 'rgba(59, 130, 246, 0.1)',
+                tension: 0.4
+              },
+              {
+                label: 'Working Posts',
+                data: data.map(d => d.working_count),
+                borderColor: '#10b981',
+                backgroundColor: 'rgba(16, 185, 129, 0.1)',
+                tension: 0.4
+              }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: {
+                labels: { color: '#9ca3af' }
+              }
+            },
+            scales: {
+              x: {
+                grid: { color: '#1f2937' },
+                ticks: { color: '#9ca3af', maxTicksLimit: 10 }
+              },
+              y: {
+                grid: { color: '#1f2937' },
+                ticks: { color: '#9ca3af' }
+              }
+            }
+          }
+        });
+      } catch (err) {
+        console.error('Failed to load trends:', err);
+      }
+    }
+
+    async function loadPlatforms(category = '') {
+      try {
+        const url = category ? `/api/analytics/platforms?category=${category}` : '/api/analytics/platforms';
+        const res = await fetch(url);
+        const data = await res.json();
+
+        if (charts.platforms) charts.platforms.destroy();
+
+        const ctx = document.getElementById('platformChart').getContext('2d');
+        charts.platforms = new Chart(ctx, {
+          type: 'doughnut',
+          data: {
+            labels: data.map(p => p.platform),
+            datasets: [{
+              data: data.map(p => p.total_posts),
+              backgroundColor: ['#3b82f6', '#8b5cf6', '#ec4899', '#f59e0b', '#10b981']
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: {
+                labels: { color: '#9ca3af' }
+              }
+            }
+          }
+        });
+      } catch (err) {
+        console.error('Failed to load platforms:', err);
+      }
+    }
+
+    async function loadContentTypes(category = '') {
+      try {
+        const url = category ? `/api/analytics/content-types?category=${category}` : '/api/analytics/content-types';
+        const res = await fetch(url);
+        const data = await res.json();
+
+        // Formats chart
+        if (charts.formats) charts.formats.destroy();
+        const ctx1 = document.getElementById('formatsChart').getContext('2d');
+        charts.formats = new Chart(ctx1, {
+          type: 'bar',
+          data: {
+            labels: data.formats.map(f => f.format),
+            datasets: [{
+              label: 'Post Count',
+              data: data.formats.map(f => f.count),
+              backgroundColor: '#3b82f6'
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: { display: false }
+            },
+            scales: {
+              x: {
+                grid: { color: '#1f2937' },
+                ticks: { color: '#9ca3af' }
+              },
+              y: {
+                grid: { color: '#1f2937' },
+                ticks: { color: '#9ca3af' }
+              }
+            }
+          }
+        });
+
+        // Topics chart
+        if (charts.topics) charts.topics.destroy();
+        const ctx2 = document.getElementById('topicsChart').getContext('2d');
+        charts.topics = new Chart(ctx2, {
+          type: 'bar',
+          data: {
+            labels: data.topics.slice(0, 10).map(t => t.topic),
+            datasets: [{
+              label: 'Post Count',
+              data: data.topics.slice(0, 10).map(t => t.count),
+              backgroundColor: '#8b5cf6'
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            indexAxis: 'y',
+            plugins: {
+              legend: { display: false }
+            },
+            scales: {
+              x: {
+                grid: { color: '#1f2937' },
+                ticks: { color: '#9ca3af' }
+              },
+              y: {
+                grid: { color: '#1f2937' },
+                ticks: { color: '#9ca3af' }
+              }
+            }
+          }
+        });
+      } catch (err) {
+        console.error('Failed to load content types:', err);
+      }
+    }
+
+    // Load dashboard on page load
+    document.addEventListener('DOMContentLoaded', loadDashboard);
+
+    // Reload when category filter changes
+    document.getElementById('category-filter').addEventListener('change', loadDashboard);
+  </script>
+</body>
+</html>

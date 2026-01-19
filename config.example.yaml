@@ -1,0 +1,15 @@
+categories:
+  - name: tech
+    creators:
+      - name: Example Tech YouTuber
+        youtube_channel_id: UCxxxxxxxxxxxxxxxx
+        instagram_handle: example_tech_yt
+        tiktok_handle: exampletech
+
+  - name: gaming
+    creators:
+      - name: Example Gamer
+        youtube_channel_id: UCyyyyyyyyyyyyyyyy
+        instagram_handle: example_gamer
+        tiktok_handle: examplegamer
+

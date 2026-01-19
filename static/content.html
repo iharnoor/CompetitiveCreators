@@ -1,0 +1,635 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Content Intelligence - Creator Analysis</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #0a0e17;
+      --bg-elevated: #0f1419;
+      --bg-panel: #151b26;
+      --bg-card: #1a2332;
+      --border: #1f2937;
+      --border-light: #374151;
+      --text: #e5e7eb;
+      --text-muted: #9ca3af;
+      --text-dim: #6b7280;
+      --accent: #3b82f6;
+      --accent-hover: #2563eb;
+      --success: #10b981;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+      --purple: #8b5cf6;
+      --pink: #ec4899;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      color: var(--text);
+      background: var(--bg);
+      line-height: 1.6;
+    }
+
+    .container {
+      max-width: 1600px;
+      margin: 0 auto;
+      padding: 1.5rem;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 2rem;
+      padding-bottom: 1.5rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 2rem;
+      font-weight: 700;
+      background: linear-gradient(135deg, #3b82f6, #8b5cf6, #ec4899);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .subtitle {
+      margin: 0.5rem 0 0;
+      color: var(--text-muted);
+      font-size: 1rem;
+    }
+
+    .dashboard-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 2rem;
+    }
+
+    @media (max-width: 1200px) {
+      .dashboard-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .category-section {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 1rem;
+      padding: 1.5rem;
+    }
+
+    .category-header {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      margin-bottom: 1.5rem;
+      padding-bottom: 1rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .category-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 0.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.5rem;
+    }
+
+    .category-icon.software { background: rgba(59, 130, 246, 0.2); }
+    .category-icon.study { background: rgba(236, 72, 153, 0.2); }
+
+    .category-title {
+      font-size: 1.25rem;
+      font-weight: 600;
+      margin: 0;
+    }
+
+    .trends-section {
+      margin-bottom: 1.5rem;
+    }
+
+    .trends-title {
+      font-size: 0.85rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-dim);
+      margin-bottom: 0.75rem;
+    }
+
+    .trends-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 1rem;
+    }
+
+    .trend-card {
+      background: var(--bg-card);
+      border-radius: 0.5rem;
+      padding: 1rem;
+    }
+
+    .trend-card h4 {
+      margin: 0 0 0.5rem;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+    }
+
+    .trend-items {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .trend-tag {
+      padding: 0.25rem 0.5rem;
+      background: var(--bg-elevated);
+      border-radius: 0.25rem;
+      font-size: 0.8rem;
+      color: var(--text);
+    }
+
+    .trend-tag.hot {
+      background: rgba(239, 68, 68, 0.2);
+      color: var(--danger);
+    }
+
+    .keywords-cloud {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .keyword {
+      padding: 0.2rem 0.5rem;
+      background: var(--bg-elevated);
+      border-radius: 0.25rem;
+      font-size: 0.75rem;
+      color: var(--accent);
+    }
+
+    .creators-section {
+      margin-top: 1.5rem;
+    }
+
+    .creator-card {
+      background: var(--bg-card);
+      border-radius: 0.75rem;
+      margin-bottom: 1rem;
+      overflow: hidden;
+    }
+
+    .creator-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 1rem;
+      background: var(--bg-elevated);
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .creator-header:hover {
+      background: var(--border);
+    }
+
+    .creator-info {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .creator-avatar {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--accent), var(--purple));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 600;
+      font-size: 1rem;
+    }
+
+    .creator-name {
+      font-weight: 600;
+      font-size: 1rem;
+    }
+
+    .creator-stats {
+      display: flex;
+      gap: 1rem;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    .stat-highlight {
+      color: var(--success);
+      font-weight: 600;
+    }
+
+    .creator-meta {
+      display: flex;
+      gap: 0.5rem;
+    }
+
+    .meta-tag {
+      padding: 0.2rem 0.5rem;
+      border-radius: 0.25rem;
+      font-size: 0.7rem;
+      font-weight: 600;
+    }
+
+    .meta-tag.format { background: rgba(139, 92, 246, 0.2); color: var(--purple); }
+    .meta-tag.hook { background: rgba(236, 72, 153, 0.2); color: var(--pink); }
+    .meta-tag.topic { background: rgba(59, 130, 246, 0.2); color: var(--accent); }
+
+    .creator-posts {
+      display: none;
+      padding: 1rem;
+    }
+
+    .creator-posts.expanded {
+      display: block;
+    }
+
+    .post-item {
+      padding: 1rem;
+      border-bottom: 1px solid var(--border);
+      transition: background 0.2s;
+    }
+
+    .post-item:last-child {
+      border-bottom: none;
+    }
+
+    .post-item:hover {
+      background: var(--bg-elevated);
+    }
+
+    .post-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 0.5rem;
+    }
+
+    .post-date {
+      font-size: 0.75rem;
+      color: var(--text-dim);
+    }
+
+    .post-metrics {
+      display: flex;
+      gap: 0.75rem;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+
+    .post-caption {
+      font-size: 0.9rem;
+      color: var(--text);
+      margin-bottom: 0.75rem;
+      line-height: 1.5;
+    }
+
+    .post-tags {
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    .post-tag {
+      padding: 0.15rem 0.4rem;
+      border-radius: 0.2rem;
+      font-size: 0.7rem;
+    }
+
+    .post-tag.format { background: rgba(139, 92, 246, 0.15); color: var(--purple); }
+    .post-tag.hook { background: rgba(236, 72, 153, 0.15); color: var(--pink); }
+    .post-tag.topic { background: rgba(59, 130, 246, 0.15); color: var(--accent); }
+    .post-tag.working { background: rgba(16, 185, 129, 0.15); color: var(--success); }
+
+    .post-link {
+      display: inline-block;
+      margin-top: 0.5rem;
+      font-size: 0.8rem;
+      color: var(--accent);
+      text-decoration: none;
+    }
+
+    .post-link:hover {
+      text-decoration: underline;
+    }
+
+    .expand-icon {
+      transition: transform 0.2s;
+    }
+
+    .creator-card.expanded .expand-icon {
+      transform: rotate(180deg);
+    }
+
+    .loading {
+      text-align: center;
+      padding: 3rem;
+      color: var(--text-muted);
+    }
+
+    .spinner {
+      border: 3px solid var(--border);
+      border-top-color: var(--accent);
+      border-radius: 50%;
+      width: 40px;
+      height: 40px;
+      animation: spin 1s linear infinite;
+      margin: 0 auto 1rem;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .back-link {
+      display: inline-block;
+      margin-bottom: 1rem;
+      color: var(--accent);
+      text-decoration: none;
+      font-size: 0.9rem;
+    }
+
+    .back-link:hover {
+      text-decoration: underline;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <a href="/" class="back-link">&larr; Back to Analytics Dashboard</a>
+
+    <header>
+      <h1>Content Intelligence</h1>
+      <p class="subtitle">Analyze what top creators are making. Copy, adapt, and create your own.</p>
+    </header>
+
+    <div class="dashboard-grid">
+      <!-- Software Dev Section -->
+      <div class="category-section" id="software-section">
+        <div class="category-header">
+          <div class="category-icon software">&#128187;</div>
+          <h2 class="category-title">Software Development</h2>
+        </div>
+
+        <div class="trends-section">
+          <div class="trends-title">🏆 Top 10 Working Content - Copy These Ideas!</div>
+          <div id="software-top-working" class="loading">
+            <div class="spinner"></div>
+            Loading top content...
+          </div>
+        </div>
+
+        <div class="trends-section" id="software-trends">
+          <div class="loading">
+            <div class="spinner"></div>
+            Loading trends...
+          </div>
+        </div>
+
+        <div class="creators-section" id="software-creators">
+          <div class="loading">Loading creators...</div>
+        </div>
+      </div>
+
+      <!-- Study Abroad Section -->
+      <div class="category-section" id="study-section">
+        <div class="category-header">
+          <div class="category-icon study">&#127891;</div>
+          <h2 class="category-title">Study Abroad</h2>
+        </div>
+
+        <div class="trends-section">
+          <div class="trends-title">🏆 Top 10 Working Content - Copy These Ideas!</div>
+          <div id="study-top-working" class="loading">
+            <div class="spinner"></div>
+            Loading top content...
+          </div>
+        </div>
+
+        <div class="trends-section" id="study-trends">
+          <div class="loading">
+            <div class="spinner"></div>
+            Loading trends...
+          </div>
+        </div>
+
+        <div class="creators-section" id="study-creators">
+          <div class="loading">Loading creators...</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    async function loadTopWorking(category, containerId) {
+      try {
+        const res = await fetch(`/api/content/top-working/${category}`);
+        const data = await res.json();
+
+        const container = document.getElementById(containerId);
+
+        if (data.length === 0) {
+          container.innerHTML = '<p style="color: var(--text-muted);">No working content found yet</p>';
+          return;
+        }
+
+        let html = '<ol style="margin: 0; padding-left: 1.5rem; color: var(--text);">';
+        data.forEach((item, i) => {
+          html += `
+            <li style="margin-bottom: 1rem; line-height: 1.6;">
+              <strong style="color: var(--accent);">${item.summary}</strong>
+              <div style="font-size: 0.85rem; color: var(--text-muted); margin-top: 0.25rem;">
+                <span style="background: rgba(59, 130, 246, 0.2); padding: 0.15rem 0.4rem; border-radius: 0.25rem; font-size: 0.7rem; margin-right: 0.5rem;">${item.creator}</span>
+                <span style="margin-right: 0.5rem;">&#128200; ${item.engagement.toLocaleString()}</span>
+                ${item.views ? `<span style="margin-right: 0.5rem;">&#128065; ${item.views.toLocaleString()}</span>` : ''}
+                ${item.likes ? `<span>&#10084; ${item.likes.toLocaleString()}</span>` : ''}
+                <a href="${item.url}" target="_blank" style="color: var(--accent); margin-left: 0.5rem; font-size: 0.75rem;">View &rarr;</a>
+              </div>
+            </li>
+          `;
+        });
+        html += '</ol>';
+
+        container.innerHTML = html;
+      } catch (err) {
+        console.error('Failed to load top working content:', err);
+        document.getElementById(containerId).innerHTML = '<p>Failed to load top content</p>';
+      }
+    }
+
+    async function loadTrends(category, containerId) {
+      try {
+        const res = await fetch(`/api/content/trends/${category}`);
+        const data = await res.json();
+
+        const container = document.getElementById(containerId);
+
+        let html = `
+          <div class="trends-title">Trending Now</div>
+          <div class="trends-grid">
+            <div class="trend-card">
+              <h4>Top Topics</h4>
+              <div class="trend-items">
+                ${data.topics.slice(0, 5).map((t, i) =>
+                  `<span class="trend-tag ${i === 0 ? 'hot' : ''}">${t.topic} (${t.avg_engagement.toLocaleString()})</span>`
+                ).join('')}
+              </div>
+            </div>
+            <div class="trend-card">
+              <h4>Content Formats</h4>
+              <div class="trend-items">
+                ${data.formats.map(f =>
+                  `<span class="trend-tag">${f.format} (${f.count})</span>`
+                ).join('')}
+              </div>
+            </div>
+            <div class="trend-card">
+              <h4>Hook Types</h4>
+              <div class="trend-items">
+                ${data.hooks.map(h =>
+                  `<span class="trend-tag">${h.hook} (${h.avg_engagement.toLocaleString()})</span>`
+                ).join('')}
+              </div>
+            </div>
+            <div class="trend-card">
+              <h4>Hot Keywords</h4>
+              <div class="keywords-cloud">
+                ${data.keywords.slice(0, 12).map(k =>
+                  `<span class="keyword">${k.word}</span>`
+                ).join('')}
+              </div>
+            </div>
+          </div>
+        `;
+
+        container.innerHTML = html;
+      } catch (err) {
+        console.error('Failed to load trends:', err);
+        document.getElementById(containerId).innerHTML = '<p>Failed to load trends</p>';
+      }
+    }
+
+    async function loadCreators(category, containerId) {
+      try {
+        const res = await fetch(`/api/content/summary/${category}`);
+        const data = await res.json();
+
+        const container = document.getElementById(containerId);
+
+        if (data.length === 0) {
+          container.innerHTML = '<p>No creators found for this category</p>';
+          return;
+        }
+
+        let html = data.map(creator => `
+          <div class="creator-card" id="creator-${creator.creator.replace(/\s+/g, '-')}">
+            <div class="creator-header" onclick="toggleCreator('${creator.creator.replace(/\s+/g, '-')}')">
+              <div class="creator-info">
+                <div class="creator-avatar">${creator.creator.charAt(0)}</div>
+                <div>
+                  <div class="creator-name">${creator.creator}</div>
+                  <div class="creator-stats">
+                    <span>Avg Engagement: <span class="stat-highlight">${creator.avg_engagement.toLocaleString()}</span></span>
+                    <span>Working: ${creator.working_rate}%</span>
+                  </div>
+                </div>
+              </div>
+              <div class="creator-meta">
+                ${creator.top_formats.map(f => `<span class="meta-tag format">${f[0]}</span>`).join('')}
+                ${creator.top_hooks.slice(0, 1).map(h => `<span class="meta-tag hook">${h[0]}</span>`).join('')}
+              </div>
+              <span class="expand-icon">&#9660;</span>
+            </div>
+            <div class="creator-posts" id="posts-${creator.creator.replace(/\s+/g, '-')}">
+              <div class="trends-title">Last 10 Posts</div>
+              ${creator.recent_posts.map(post => `
+                <div class="post-item">
+                  <div class="post-header">
+                    <div class="post-date">${post.date ? new Date(post.date).toLocaleDateString() : 'Unknown date'} &middot; ${post.platform.toUpperCase()}</div>
+                    <div class="post-metrics">
+                      ${post.views ? `<span>&#128065; ${post.views.toLocaleString()}</span>` : ''}
+                      ${post.likes ? `<span>&#10084; ${post.likes.toLocaleString()}</span>` : ''}
+                      <span>&#128200; ${post.engagement.toLocaleString()}</span>
+                    </div>
+                  </div>
+                  ${post.title ? `<div style="font-weight: 600; margin-bottom: 0.5rem; color: var(--text);">${escapeHtml(post.title)}</div>` : ''}
+                  <div style="background: var(--bg-elevated); padding: 0.75rem; border-radius: 0.5rem; margin-bottom: 0.75rem; border-left: 3px solid var(--accent);">
+                    <div style="font-size: 0.75rem; color: var(--text-dim); text-transform: uppercase; margin-bottom: 0.25rem;">Summary</div>
+                    <div style="color: var(--text); font-size: 0.9rem;">${escapeHtml(post.summary || 'No summary available')}</div>
+                  </div>
+                  ${post.key_points && post.key_points.length > 0 ? `
+                    <div style="margin-bottom: 0.75rem;">
+                      <div style="font-size: 0.75rem; color: var(--text-dim); text-transform: uppercase; margin-bottom: 0.5rem;">Key Points</div>
+                      <ul style="margin: 0; padding-left: 1.25rem; color: var(--text-muted); font-size: 0.85rem;">
+                        ${post.key_points.map(point => `<li>${escapeHtml(point)}</li>`).join('')}
+                      </ul>
+                    </div>
+                  ` : ''}
+                  <details style="margin-bottom: 0.75rem;">
+                    <summary style="cursor: pointer; color: var(--text-muted); font-size: 0.8rem;">Full Caption</summary>
+                    <div style="margin-top: 0.5rem; padding: 0.5rem; background: var(--bg-elevated); border-radius: 0.25rem; font-size: 0.85rem; color: var(--text-muted); max-height: 200px; overflow-y: auto;">${escapeHtml(post.caption)}</div>
+                  </details>
+                  <div class="post-tags">
+                    ${post.format ? `<span class="post-tag format">${post.format}</span>` : ''}
+                    ${post.hook ? `<span class="post-tag hook">${post.hook}</span>` : ''}
+                    ${post.topic ? `<span class="post-tag topic">${post.topic}</span>` : ''}
+                    ${post.working ? `<span class="post-tag working">HIGH PERFORMER</span>` : ''}
+                  </div>
+                  ${post.url ? `<a href="${post.url}" target="_blank" class="post-link">View original &rarr;</a>` : ''}
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        `).join('');
+
+        container.innerHTML = html;
+      } catch (err) {
+        console.error('Failed to load creators:', err);
+        document.getElementById(containerId).innerHTML = '<p>Failed to load creators</p>';
+      }
+    }
+
+    function toggleCreator(creatorId) {
+      const card = document.getElementById(`creator-${creatorId}`);
+      const posts = document.getElementById(`posts-${creatorId}`);
+
+      card.classList.toggle('expanded');
+      posts.classList.toggle('expanded');
+    }
+
+    function escapeHtml(text) {
+      if (!text) return '';
+      const div = document.createElement('div');
+      div.textContent = text;
+      return div.innerHTML;
+    }
+
+    // Load both sections
+    document.addEventListener('DOMContentLoaded', () => {
+      loadTopWorking('software_dev', 'software-top-working');
+      loadTopWorking('study_abroad', 'study-top-working');
+      loadTrends('software_dev', 'software-trends');
+      loadCreators('software_dev', 'software-creators');
+      loadTrends('study_abroad', 'study-trends');
+      loadCreators('study_abroad', 'study-creators');
+    });
+  </script>
+</body>
+</html>
